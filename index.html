@@ -128,7 +128,7 @@ function lesen(b){const o=[];for(const teil of Object.values(b||{}))for(const[id
   const q=(Array.isArray(r.q)?r.q:[]).filter(y=>Array.isArray(y)&&sicher(y[1])).map(y=>[String(y[0]),y[1]]),pl=PLZ.get(String(r.plz)),p=Array.isArray(r.p)?r.p:pl;if(!q.length||!p)continue;
   const lk=GEO.namen.includes(r.lk)?r.lk:pl?GEO.namen[pl[2]]:null;if(!lk)continue;const z=v=>Number.isFinite(+v)&&+v>0?Math.round(+v):null,t=v=>v==null?'':String(v);
   const ter=/^\d{4}-\d\d-\d\d$/.test(r.termin||'')?r.termin:null;if(ter&&ter<HEUTE)continue;
-  o.push({id,p,lk,bz:bezirk(lk),ort:t(r.ort),plz:t(r.plz),preis:z(r.preis),wohn:z(r.wohn),grund:z(r.grund),bj:t(r.bj),z:r.z||'Ohne Angabe',ztxt:t(r.ztxt),l:r.l||'Ohne Angabe',ltxt:t(r.ltxt),neben:t(r.neben),text:t(r.text),hin:t(r.hin),q,f:(Array.isArray(r.f)?r.f:[]).filter(sicher),termin:ter,uhr:t(r.uhr),gericht:t(r.gericht)})}return o}
+  o.push({id,p,lk,bz:bezirk(lk),ort:t(r.ort),plz:t(r.plz),preis:z(r.preis),wohn:z(r.wohn),grund:z(r.grund),bj:t(r.bj),z:r.z||'Ohne Angabe',ztxt:t(r.ztxt),l:r.l||'Ohne Angabe',ltxt:t(r.ltxt),neben:t(r.neben),text:t(r.text),hin:t(r.hin),q,f:(Array.isArray(r.f)?r.f:[]).filter(sicher),termin:ter,seit:/^\d{4}-\d\d-\d\d$/.test(r.seit||'')?r.seit:'',uhr:t(r.uhr),gericht:t(r.gericht)})}return o}
 function daten(b){BESTAND=b;const a=lesen(b);S=alle=a.filter(x=>x.f.length);W=rest=a.filter(x=>!x.f.length)}
 const KEY='sachelboerse.v1';let merk=new Set();try{merk=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(_){}
 const sichern=()=>{try{localStorage.setItem(KEY,JSON.stringify([...merk]))}catch(_){}};
@@ -143,8 +143,8 @@ const F={
  z:[['jeder Zustand'],['gepflegt',zu('Saniert / gepflegt')],['teilsaniert',zu('Teilsaniert')],['zum Herrichten',zu('Sanierungsbedürftig')]],
  l:[['jede Lage'],['in Alleinlage',la('Alleinlage')],['außerhalb',la('Alleinlage','Weiler / Außenlage')],['am Ortsrand',la('Ortsrand')],['im Ort',la('Im Ort')]]
 },NAME={art:'Art',lk:'Gebiet',preis:'Preis',grund:'Grund',z:'Zustand',l:'Lage'};
-const SORT=[['Günstigste zuerst',(a,b)=>(a.preis??1e12)-(b.preis??1e12)],['Teuerste zuerst',(a,b)=>(b.preis??-1)-(a.preis??-1)],['Meister Grund zuerst',(a,b)=>(b.grund??-1)-(a.grund??-1)],['Kleinster Grund zuerst',(a,b)=>(a.grund??1e12)-(b.grund??1e12)]];
-const wahl={art:0,lk:0,preis:0,grund:0,z:0,l:0};let sort=0,sicht='fotos',nurMerk=false,auchUnklar=false,offen=false,aktuell=[];
+const SORT=[['Neueste zuerst',(a,b)=>b.seit.localeCompare(a.seit)||(a.preis??1e12)-(b.preis??1e12)],['Günstigste zuerst',(a,b)=>(a.preis??1e12)-(b.preis??1e12)],['Teuerste zuerst',(a,b)=>(b.preis??-1)-(a.preis??-1)],['Meister Grund zuerst',(a,b)=>(b.grund??-1)-(a.grund??-1)],['Kleinster Grund zuerst',(a,b)=>(a.grund??1e12)-(b.grund??1e12)]];
+const wahl={art:0,lk:0,preis:0,grund:0,z:0,l:0};let sort=1,sicht='fotos',nurMerk=false,auchUnklar=false,offen=false,aktuell=[];
 const pruef=(x,keys)=>{let u=0;for(const k of keys){const f=F[k][wahl[k]][1];if(!f)continue;const r=f(x);if(r===null)u=1;else if(!r)return 0}return u?.5:1};
 const opt=(o,j,i)=>`<option value="${j}"${j===i?' selected':''}>${o[0]}</option>`;
 // Gebiet: erst ganz Bayern und die Regierungsbezirke, dann die Landkreise des gewählten Bezirks
